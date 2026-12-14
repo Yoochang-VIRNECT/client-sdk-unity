@@ -1,6 +1,6 @@
 {
   "name": "com.virnect.livekit-sdk",
-  "version": "2.2.0-virnect.1",
+  "version": "2.2.0-virnect.2",
   "displayName": "LiveKit SDK for VIRNECT",
   "description": "LiveKit",
   "unity": "2022.3",
@@ -41,6 +41,7 @@
     "tag": "next"
   },
   "files": [
+    "package.json.meta",
     "Runtime/",
     "Runtime.meta",
     "Editor/",
