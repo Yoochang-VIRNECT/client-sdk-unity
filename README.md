@@ -75,6 +75,8 @@ We plan to support all Unity platforms with this SDK. WebGL is currently support
 
 ## Installation
 
+For the VIRNECT fork, use the [VIRNECT installation instructions](#installing-the-virnect-test-package).
+
 ### Using Git
 
 Before cloning the repo, make sure that Git LFS is installed and setup.
@@ -774,3 +776,52 @@ To enable verbose logging, define the `LK_VERBOSE` symbol:
 </tbody>
 </table>
 <!--END_REPO_NAV-->
+
+## VIRNECT FFI build
+
+This development package is based on Unity SDK `v2.2.0` and uses Rust FFI
+`0.18.0` from `Yoochang-VIRNECT/rust-sdks` commit `d903c711`.
+The native libraries and Android JARs come from Actions run `49198773297`.
+`Scripts~/virnect-ffi-build.json` records their SHA-256 hashes.
+
+The custom FFI bypasses signalling HTTPS/WSS certificate verification by default.
+Set `LIVEKIT_SKIP_CERT_VERIFY=false` before starting Unity to restore verification.
+The upstream `Scripts~/download_libs.py` reads `version.ini` and downloads official
+binaries; do not use it to refresh this custom build, as that would remove the
+certificate compatibility change. Use the recorded Actions artifacts instead.
+
+To exercise the custom TLS policy, put a self-signed WSS proxy in front of a
+local LiveKit dev server and set `LK_TEST_SELF_SIGNED_URL` to its `wss://` URL.
+Run `LiveKit.PlayModeTests.VirnectTlsTests` in two **separate Unity processes**,
+with `LIVEKIT_SKIP_CERT_VERIFY=true` and `LIVEKIT_SKIP_CERT_VERIFY=false`.
+The first must connect; the second must reject the certificate. Without the
+self-signed endpoint variable the test is skipped. The dev server credentials
+can be overridden with `LK_TEST_API_KEY` and `LK_TEST_API_SECRET`.
+
+`RoomOptions.SinglePeerConnection` defaults to `false` and is explicitly sent to
+Rust, preserving the legacy `/rtc` signalling path for existing VIRNECT gateways.
+Set it to `true` only for deployments supporting `/rtc/v1`. An absent protobuf
+field otherwise inherits Rust's `true` default; a gateway accepting the WebSocket
+upgrade and then closing `/rtc/v1` does not trigger Rust's 404-only fallback.
+
+All native libraries and Android JARs use the same Actions build recorded above.
+Windows and macOS binaries force signalling HTTPS to HTTP/1.1 and advertise only
+`http/1.1` for WSS ALPN, including CONNECT tunnels. Android/Quest, iOS and Linux
+retain their previous negotiation policy. The policy follows the native build
+target: ViewMobile running in the macOS Editor uses the desktop policy.
+Restart the Unity Editor after replacing native libraries to load this build.
+
+### Installing the VIRNECT test package
+
+To test from Git, install `https://github.com/Yoochang-VIRNECT/client-sdk-unity.git#feat/2.2.0-virnect-ffi-0.18.0` with Git LFS available.
+
+After registry publication, use the VIRNECT scoped registry `http://192.168.0.210:4873` (scope
+`com.virnect`) and set `com.virnect.livekit-sdk` to `2.2.0-virnect.1` in the
+Unity project's `Packages/manifest.json`. Replace any local `file:` dependency.
+The package is configured for the `next` dist-tag.
+Restart the Editor after changing the native package. Desktop HTTP/1.1 applies
+in Windows/macOS Editors even when the project's build target is Android.
+
+Screen sharing uses the dimensions of the captured texture when sending a frame,
+including when the window changes size during GPU readback. This preserves the
+VIRNECT 1.2.9 resize fix alongside the upstream texture and buffer cleanup.

@@ -158,6 +158,8 @@ namespace LiveKit
 
         protected abstract bool ReadBuffer();
 
+        internal virtual Vector2Int CapturedSize => new Vector2Int(GetWidth(), GetHeight());
+
         protected virtual bool SendFrame()
         {
             var result = _requestPending && !_disposed;
@@ -170,9 +172,10 @@ namespace LiveKit
                 }
 
                 buffer.Type = _bufferType;
-                buffer.Stride = (uint)GetWidth() * (uint)GetStrideForBuffer(_bufferType);
-                buffer.Width = (uint)GetWidth();
-                buffer.Height = (uint)GetHeight();
+                var size = CapturedSize;
+                buffer.Width = (uint)size.x;
+                buffer.Height = (uint)size.y;
+                buffer.Stride = buffer.Width * (uint)GetStrideForBuffer(_bufferType);
 
                 // Send the frame to WebRTC
                 using var request = FFIBridge.Instance.NewRequest<CaptureVideoFrameRequest>();

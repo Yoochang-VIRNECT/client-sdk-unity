@@ -1,0 +1,22 @@
+{
+  "upstream_unity": "v2.2.0",
+  "ffi_version": "0.18.0",
+  "rust_repository": "Yoochang-VIRNECT/rust-sdks",
+  "rust_commit": "d903c71178cddeb69bfc2eab28575160065273b9",
+  "actions_run": 49198773297,
+  "sha256": {
+    "Runtime/Plugins/ffi-android-arm64/liblivekit_ffi.so": "f1a248e19a4deba0e71d6a8e586fc503ffed5a180578961b36d568fcce1d385a",
+    "Runtime/Plugins/ffi-android-arm64/libwebrtc.jar": "c386cdc83f7b4018d0208c908ba2e35d0832110fa1f20b0fc581e4420ff72b29",
+    "Runtime/Plugins/ffi-android-armv7/liblivekit_ffi.so": "1f43ea102e356a5edce857353871b697baab0ad21bdf8d04052115ecb78df061",
+    "Runtime/Plugins/ffi-android-armv7/libwebrtc.jar": "c386cdc83f7b4018d0208c908ba2e35d0832110fa1f20b0fc581e4420ff72b29",
+    "Runtime/Plugins/ffi-android-x86_64/liblivekit_ffi.so": "371bffecbca88f65f1b3df9e760bd4621d6639bfb7d3efc5aa0fbdb186684e91",
+    "Runtime/Plugins/ffi-android-x86_64/libwebrtc.jar": "c386cdc83f7b4018d0208c908ba2e35d0832110fa1f20b0fc581e4420ff72b29",
+    "Runtime/Plugins/ffi-ios-arm64/liblivekit_ffi.a": "0c54cbeceb394bd8e84a9464faa315d3c08fa5bab92e79dc9b9b063a27df6cf9",
+    "Runtime/Plugins/ffi-ios-sim-arm64/liblivekit_ffi.a": "45ded7062a353f5fdecc32211d16633bfce88dc687516baf284b000bf3ebcc83",
+    "Runtime/Plugins/ffi-linux-x86_64/liblivekit_ffi.so": "e6123eea10ba5b87d8a3084a6f3d7fc6b21e0e4e5c43935c598d8d3289a7f9cb",
+    "Runtime/Plugins/ffi-macos-arm64/liblivekit_ffi.dylib": "0254d3f28095043553c48ea37984f8d342f28250cd84c18ffbdcc4ba0a05234f",
+    "Runtime/Plugins/ffi-macos-x86_64/liblivekit_ffi.dylib": "80c5243b448ac4739ab96845a3e8b3939cb12233cdf70d76dd78c16c8b3d8f25",
+    "Runtime/Plugins/ffi-windows-arm64/livekit_ffi.dll": "3b4c3531b85f43895129399675d82c2706c822faae87be2d2748867be3d7ccde",
+    "Runtime/Plugins/ffi-windows-x86_64/livekit_ffi.dll": "e8b7d073f19db347efe24a6383c9c5de92c876d57d1d80c3997060ceded736d0"
+  }
+}

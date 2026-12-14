@@ -23,6 +23,11 @@ namespace LiveKit
             return Screen.height;
         }
 
+        // The window can resize while the GPU readback for this texture is pending.
+        internal override Vector2Int CapturedSize => _renderTexture != null
+            ? new Vector2Int(_renderTexture.width, _renderTexture.height)
+            : base.CapturedSize;
+
         protected override VideoRotation GetVideoRotation()
         {
             return VideoRotation._0;
@@ -65,6 +70,35 @@ namespace LiveKit
             }
         }
 
+        internal bool EnsureCaptureBuffer()
+        {
+            int width = GetWidth();
+            int height = GetHeight();
+            if (_renderTexture != null && _renderTexture.width == width && _renderTexture.height == height)
+                return false;
+
+            // Free previously allocated GPU/native resources before reallocating;
+            // otherwise the old textures and NativeArray leak on every resolution change.
+            if (_renderTexture != null)
+            {
+                _renderTexture.Release();
+                UnityEngine.Object.Destroy(_renderTexture);
+            }
+            if (_previewTexture != null)
+                UnityEngine.Object.Destroy(_previewTexture);
+            if (_captureBuffer.IsCreated)
+                _captureBuffer.Dispose();
+
+            var targetFormat = Utils.GetSupportedGraphicsFormat(SystemInfo.graphicsDeviceType);
+            var compatibleFormat = SystemInfo.GetCompatibleFormat(targetFormat, FormatUsage.ReadPixels);
+            _textureFormat = GraphicsFormatUtility.GetTextureFormat(compatibleFormat);
+            _bufferType = GetVideoBufferType(_textureFormat);
+            _renderTexture = new RenderTexture(width, height, 0, compatibleFormat);
+            _captureBuffer = new NativeArray<byte>(width * height * GetStrideForBuffer(_bufferType), Allocator.Persistent);
+            _previewTexture = new Texture2D(width, height, _textureFormat, false);
+            return true;
+        }
+
         // Read the texture data into a native array asynchronously
         protected override bool ReadBuffer()
         {
@@ -74,29 +108,7 @@ namespace LiveKit
             var textureChanged = false;
             try
             {
-                if (_renderTexture == null || _renderTexture.width != GetWidth() || _renderTexture.height != GetHeight())
-                {
-                    // Free previously allocated GPU/native resources before reallocating;
-                    // otherwise the old textures and NativeArray leak on every resolution change.
-                    if (_renderTexture != null)
-                    {
-                        _renderTexture.Release();
-                        UnityEngine.Object.Destroy(_renderTexture);
-                    }
-                    if (_previewTexture != null)
-                        UnityEngine.Object.Destroy(_previewTexture);
-                    if (_captureBuffer.IsCreated)
-                        _captureBuffer.Dispose();
-
-                    var targetFormat = Utils.GetSupportedGraphicsFormat(SystemInfo.graphicsDeviceType);
-                    var compatibleFormat = SystemInfo.GetCompatibleFormat(targetFormat, FormatUsage.ReadPixels);
-                    _textureFormat = GraphicsFormatUtility.GetTextureFormat(compatibleFormat);
-                    _bufferType = GetVideoBufferType(_textureFormat);
-                    _renderTexture = new RenderTexture(GetWidth(), GetHeight(), 0, compatibleFormat);
-                    _captureBuffer = new NativeArray<byte>(GetWidth() * GetHeight() * GetStrideForBuffer(_bufferType), Allocator.Persistent);
-                    _previewTexture = new Texture2D(GetWidth(), GetHeight(), _textureFormat, false);
-                    textureChanged = true;
-                }
+                textureChanged = EnsureCaptureBuffer();
                 ScreenCapture.CaptureScreenshotIntoRenderTexture(_renderTexture);
 
 #if UNITY_EDITOR_OSX || UNITY_STANDALONE_OSX

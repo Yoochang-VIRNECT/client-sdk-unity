@@ -275,7 +275,7 @@
       },
       "url": "https://packages.unity.com"
     },
-    "io.livekit.livekit-sdk": {
+    "com.virnect.livekit-sdk": {
       "version": "file:../../../",
       "depth": 0,
       "source": "local",
