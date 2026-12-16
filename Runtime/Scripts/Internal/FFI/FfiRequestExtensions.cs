@@ -249,6 +249,9 @@ namespace LiveKit.Internal.FFI
                 case TextStreamWriterCloseRequest textStreamWriterCloseRequest:
                     ffiRequest.TextStreamClose = textStreamWriterCloseRequest;
                     break;
+                case EnableRemoteTrackPublicationRequest enableRemoteTrackPublicationRequest:
+                    ffiRequest.EnableRemoteTrackPublication = enableRemoteTrackPublicationRequest;
+                    break;
                 case SetRemoteTrackPublicationQualityRequest setRemoteTrackPublicationQualityRequest:
                     ffiRequest.SetRemoteTrackPublicationQuality = setRemoteTrackPublicationQualityRequest;
                     break;

@@ -78,6 +78,18 @@ namespace LiveKit
         }
 
         /// <summary>
+        /// Pause or resume delivery of an already subscribed track at the server.
+        /// Keeps the existing subscription and track. Has no effect before TrackSubscribed.
+        /// </summary>
+        public void SetEnabled(bool enabled)
+        {
+            using var request = FFIBridge.Instance.NewRequest<EnableRemoteTrackPublicationRequest>();
+            request.request.TrackPublicationHandle = (ulong)Handle.DangerousGetHandle();
+            request.request.Enabled = enabled;
+            using var response = request.Send();
+        }
+
+        /// <summary>
         /// For video tracks that support simulcasting, adjust subscribed quality.
         ///
         /// This indicates the highest quality the client can accept. If network
