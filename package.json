@@ -1,6 +1,6 @@
 {
   "name": "com.virnect.livekit-sdk",
-  "version": "2.2.0-virnect.3",
+  "version": "2.2.0",
   "displayName": "LiveKit SDK for VIRNECT",
   "description": "LiveKit",
   "unity": "2022.3",
@@ -38,7 +38,7 @@
   },
   "publishConfig": {
     "registry": "http://192.168.0.210:4873",
-    "tag": "next"
+    "tag": "latest"
   },
   "files": [
     "package.json.meta",
